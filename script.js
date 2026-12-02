@@ -76,7 +76,7 @@ const mapData = {
                             url3D: "https://my.matterport.com/show/?m=mraFoSrUZfY&ss=261&sr=-2.89,-1.43"
                         },
                         {
-                            svgTarget: "rect4-82", svgRoute: "path16", svgPerson: "path18",
+                            svgTarget: "rect4-82", svgRoute: "path16",
                             floor: "2",
                             x: 0.8167, y: 0.4356, width: 0.1694, height: 0.2643,
                             message: "Los Trabajos de grado en formato físico se encuentran en el piso 2 de la Biblioteca.",
@@ -397,7 +397,6 @@ function searchInStaticLocations(libData, mapKey) {
                     url3D: loc.url3D,
                     svgTarget: loc.svgTarget,
                     svgRoute: loc.svgRoute,
-                    svgPerson: loc.svgPerson,
                     isMultiple: false
                 };
             }
@@ -701,8 +700,8 @@ function drawSvgLocation(svg, loc) {
             target = svg.querySelector(`#${destination.svgTarget}`);
             route = svg.querySelector(`#${destination.svgRoute}`);
         }
-        const person = svg.querySelector(`#${destination.svgPerson || 'path19'}`);
-        if (!target || !route || !person || !floorLayer || !floorLayer.contains(target) || !floorLayer.contains(route)) {
+        const person = svg.querySelector(floor === '1' ? '#g1-8-7' : '#g1-8');
+        if (!target || !route || !person || person.children.length !== 5 || !floorLayer || !floorLayer.contains(target) || !floorLayer.contains(route)) {
             console.error('Faltan elementos de la ruta SVG:', destination);
             complete = false;
             return;
@@ -750,25 +749,16 @@ function drawSvgLocation(svg, loc) {
         walker.setAttribute('aria-hidden', 'true');
         const figure = person.cloneNode(true);
         figure.removeAttribute('id');
-        figure.classList.add('svg-walker-figure');
+        figure.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
         figure.style.display = 'inline';
+        // Orden en el SVG: pie izquierdo (atrás), cuerpo, mano izquierda (adelante), pie derecho (adelante), mano derecha (atrás)
+        ['limb-back-leg', 'walker-body', 'limb-front-arm', 'limb-front-leg', 'limb-back-arm'].forEach((name, index) => {
+            const part = figure.children[index];
+            part.style.display = 'inline';
+            part.classList.add(name);
+        });
+        figure.classList.add('svg-walker-figure');
         walker.appendChild(figure);
-        if (floor === '1') {
-            const feet = ['path1-8', 'path20'].map(id => svg.querySelector(`#${id}`));
-            if (feet.some(foot => !foot)) {
-                console.error('Faltan los pies del muñeco del primer piso.');
-                complete = false;
-            } else {
-                walker.classList.add('svg-walker-separate');
-                feet.forEach((foot, index) => {
-                    const leg = foot.cloneNode(true);
-                    leg.removeAttribute('id');
-                    leg.style.display = 'inline';
-                    leg.classList.add('svg-walker-foot', index === 0 ? 'svg-walker-foot-left' : 'svg-walker-foot-right');
-                    walker.appendChild(leg);
-                });
-            }
-        }
         floorLayer.appendChild(walker);
         const box = walker.getBBox();
         floorLayer.appendChild(marker);
@@ -787,7 +777,6 @@ function drawSvgLocation(svg, loc) {
             facing = routeFacing(route, distance, length, facing);
             walker.setAttribute('transform', `translate(${point.x} ${point.y}) scale(${facing} 1) translate(${-anchorX} ${-anchorY})`);
             if (progress === 1) {
-                figure.style.animation = 'none';
                 walker.classList.remove('walking');
             } else {
                 frameId = requestAnimationFrame(time => {
@@ -806,7 +795,6 @@ function drawSvgLocation(svg, loc) {
             }
             started = undefined;
             facing = 1;
-            figure.style.removeProperty('animation');
             if (!reducedMotion) walker.classList.add('walking');
             walk(performance.now());
         }

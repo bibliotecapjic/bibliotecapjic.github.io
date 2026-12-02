@@ -622,43 +622,53 @@ h1 {
 .svg-walker-figure {
     fill: #ba4900 !important;
     pointer-events: none;
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: walking 0.35s ease-in-out infinite alternate;
 }
 
-.svg-walker-separate .svg-walker-figure {
-    animation: none;
-}
-
-.svg-walker-foot {
+.svg-walker-figure path {
     fill: #ba4900 !important;
-    pointer-events: none;
     transform-box: fill-box;
     transform-origin: center top;
 }
 
-.svg-walker-separate.walking .svg-walker-foot {
-    animation: walking-foot 0.35s ease-in-out infinite alternate;
+/* Piernas y brazos oscilan desde cadera y hombro; cada brazo avanza con la pierna contraria */
+.svg-walker.walking .limb-front-leg {
+    animation: walking-leg-front 0.45s ease-in-out infinite alternate;
 }
 
-.svg-walker-separate.walking .svg-walker-foot-right {
-    animation-direction: alternate-reverse;
+.svg-walker.walking .limb-back-leg {
+    animation: walking-leg-back 0.45s ease-in-out infinite alternate;
 }
 
-@keyframes walking-foot {
-    from { transform: rotate(-20deg); }
-    to { transform: rotate(20deg); }
+.svg-walker.walking .limb-back-arm {
+    animation: walking-arm-back 0.45s ease-in-out infinite alternate;
 }
 
-@keyframes walking {
-    from { transform: rotate(-7deg); }
-    to { transform: rotate(7deg); }
+.svg-walker.walking .limb-front-arm {
+    animation: walking-arm-front 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes walking-leg-front {
+    from { transform: rotate(-14deg); }
+    to { transform: rotate(14deg); }
+}
+
+@keyframes walking-leg-back {
+    from { transform: rotate(14deg); }
+    to { transform: rotate(-14deg); }
+}
+
+@keyframes walking-arm-back {
+    from { transform: rotate(-10deg); }
+    to { transform: rotate(22deg); }
+}
+
+@keyframes walking-arm-front {
+    from { transform: rotate(22deg); }
+    to { transform: rotate(-10deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .svg-walker-figure,
-    .svg-walker-separate.walking .svg-walker-foot,
+    .svg-walker.walking .svg-walker-figure path,
     .svg-marker-pulse,
     .svg-route {
         animation: none;
