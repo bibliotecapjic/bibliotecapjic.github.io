@@ -54,7 +54,7 @@ const mapData = {
         name: "Biblioteca Medellín",
         floors: {
             1: {
-                img: "images/mapa-medellin.svg?v=20261127",
+                img: "images/mapa-medellin.svg?v=20261202",
                 staticLocations: {
                     "REVISTA": {
                         svgTarget: "rect28", svgRoute: "path17",
